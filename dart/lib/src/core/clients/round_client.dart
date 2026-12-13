@@ -30,7 +30,9 @@ extension on GameClientInfo {
 class MultiplayerRoundClient extends StateNotifier<RoundInfo> {
   @override
   MultiplayerRoundClient(this.ref, this.multiplayerID)
-    : super(ref.watch(multiplayerGameClientProvider(multiplayerID)).initial) {
+    // Only the code and name, so that other changes - a late reply to joinGame,
+    // a refreshed list of games - do not throw away a game already loaded.
+    : super(ref.watch(multiplayerGameClientProvider(multiplayerID).select((g) => g.initial))) {
     final service = ref.watch(roundService);
     if (state.code.isNotEmpty && state.code.length == 4) {
       connect(service);

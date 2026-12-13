@@ -71,7 +71,12 @@ class MultiplayerGameClient extends StateNotifier<GameClientInfo> {
   void fetchOldGames() {
     unawaited(
       service((c) async {
-        state = state.copyWith(games: await c.getGames(multiplayerID));
+        // Read [state] only once the games are here: it may have changed while
+        // waiting, such as by joining a game right after leaving one.
+        final games = await c.getGames(multiplayerID);
+        if (mounted) {
+          state = state.copyWith(games: games);
+        }
       }),
     );
   }
